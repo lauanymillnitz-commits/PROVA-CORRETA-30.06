@@ -1,68 +1,460 @@
+<!DOCTYPE html>
 <html lang="pt-PT">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Gémeo Digital - API REST</title>
-    <style>
-      /* Estilização básica da página e construção do tanque via CSS */
-      body {
-        font-family: sans-serif;
-        text-align: center;
-        background: #1e293b;
-        color: white;
-        padding: 40px;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gémeo Digital · Fofinho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ----- RESET & BASE ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #e8f5e9 100%);
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* --- fundo com bolinhas decorativas --- */
+    body::before {
+      content: '🌸 ✨ 🌈 🦄 🌸 ✨ 🌈 🦄 🌸 ✨ 🌈';
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      font-size: 2rem;
+      opacity: 0.08;
+      letter-spacing: 20px;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: rotate(-3deg);
+    }
+
+    body::after {
+      content: '🌈 ✨ 🎀 🌸 🦄 ✨ 🎀 🌈 ✨ 🎀';
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      font-size: 2rem;
+      opacity: 0.08;
+      letter-spacing: 20px;
+      white-space: nowrap;
+      pointer-events: none;
+      transform: rotate(2deg);
+    }
+
+    /* ----- CARD PRINCIPAL ----- */
+    .dashboard {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 3rem 3rem 2rem 2rem;
+      padding: 2.5rem 2.2rem 2.2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 
+        0 20px 60px rgba(233, 30, 99, 0.15),
+        0 8px 24px rgba(156, 39, 176, 0.10),
+        0 0 0 2px rgba(255, 255, 255, 0.5) inset;
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    /* --- borda decorativa --- */
+    .dashboard::before {
+      content: '🎀 ✨ 🎀 ✨ 🎀';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+      background: white;
+      padding: 0 12px;
+      border-radius: 20px;
+      letter-spacing: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* ----- HEADER ----- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 0.5rem;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6a1b9a;
+      background: linear-gradient(135deg, #e91e63, #9c27b0, #3f51b5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-status {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      background: linear-gradient(135deg, #f06292, #ec407a);
+      color: white;
+      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+      border: 2px solid rgba(255,255,255,0.5);
+    }
+
+    /* ----- EMOJI DECORATIVO ----- */
+    .emoji-deco {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 0.2rem;
+      letter-spacing: 10px;
+      opacity: 0.5;
+    }
+
+    /* ----- DISPLAY DO NÍVEL ----- */
+    .nivel-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      padding: 0.8rem 1.2rem;
+      border-radius: 2rem;
+      border: 2px solid rgba(233, 30, 99, 0.1);
+    }
+
+    .nivel-display .label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #7b1fa2;
+    }
+
+    .nivel-display .valor {
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e91e63, #9c27b0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .nivel-display .percent {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #9c27b0;
+    }
+
+    /* ----- TANQUE (visual) ----- */
+    .tanque-wrapper {
+      background: linear-gradient(135deg, #f3e5f5, #e8f5e9);
+      border-radius: 2rem;
+      padding: 0.8rem;
+      margin-bottom: 1.5rem;
+      box-shadow: inset 0 2px 12px rgba(0,0,0,0.06);
+      border: 2px solid rgba(255,255,255,0.6);
+    }
+
+    .tanque {
+      width: 100%;
+      height: 220px;
+      border-radius: 1.5rem;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #e1bee7;
+      box-shadow: inset 0 4px 20px rgba(156, 39, 176, 0.06);
+    }
+
+    /* --- marca d'água fofa --- */
+    .tanque::before {
+      content: '🐠 🐟 🐠 🐟';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.5rem;
+      opacity: 0.08;
+      letter-spacing: 16px;
+      pointer-events: none;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    /* --- marcas de medição (fofinhas) --- */
+    .marcas {
+      position: absolute;
+      right: 10px;
+      top: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.5rem;
+      font-weight: 700;
+      color: #ce93d8;
+      z-index: 2;
+      pointer-events: none;
+      letter-spacing: 0.04em;
+    }
+
+    .marcas span {
+      display: block;
+      text-align: right;
+      line-height: 1;
+      background: rgba(255,255,255,0.5);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* --- água (preenchimento) --- */
+    .agua {
+      width: 100%;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(180deg, #81d4fa, #4fc3f7);
+      transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 0 0 1.5rem 1.5rem;
+      box-shadow: inset 0 8px 30px rgba(79, 195, 247, 0.3);
+      z-index: 0;
+    }
+
+    /* --- ondas fofinhas --- */
+    .agua::before {
+      content: '~ ~ ~ ~ ~ ~ ~';
+      position: absolute;
+      top: -8px;
+      left: 0;
+      right: 0;
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: 8px;
+      animation: ondinha 4s ease-in-out infinite;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .agua::after {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.3) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(3px);
+      animation: onda 3s ease-in-out infinite;
+    }
+
+    @keyframes onda {
+      0%, 100% { transform: translateX(-8px) scaleX(1); }
+      50% { transform: translateX(8px) scaleX(1.03); }
+    }
+
+    @keyframes ondinha {
+      0%, 100% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+    }
+
+    /* ----- STATUS DA VÁLVULA (fofinho) ----- */
+    .valvula-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 2rem;
+      background: linear-gradient(135deg, #fce4ec, #f3e5f5);
+      border: 2px solid rgba(233, 30, 99, 0.08);
+      margin-top: 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .valvula-status .label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #7b1fa2;
+    }
+
+    .valvula-status .estado {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.3rem 1.2rem;
+      border-radius: 100px;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .valvula-status .estado.on {
+      background: linear-gradient(135deg, #a5d6a7, #81c784);
+      color: #1b5e20;
+      border-color: rgba(76, 175, 80, 0.2);
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.15);
+    }
+
+    .valvula-status .estado.off {
+      background: linear-gradient(135deg, #ef9a9a, #ef5350);
+      color: #b71c1c;
+      border-color: rgba(239, 83, 80, 0.2);
+      box-shadow: 0 4px 12px rgba(239, 83, 80, 0.15);
+    }
+
+    /* ----- INDICADOR DE CONEXÃO (fofo) ----- */
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1.2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ab47bc;
+      letter-spacing: 0.04em;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #66bb6a, #43a047);
+      animation: pulse-dot 1.8s ease-in-out infinite;
+      box-shadow: 0 0 12px rgba(76, 175, 80, 0.3);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.7); }
+    }
+
+    /* ----- RESPONSIVO ----- */
+    @media (max-width: 480px) {
+      .dashboard {
+        padding: 1.8rem 1.2rem 1.8rem;
+        border-radius: 2rem;
       }
-      .tanque {
-        width: 120px;
-        height: 300px;
-        border: 4px solid #94a3b8;
-        margin: 20px auto;
-        background: #334155;
-        position: relative;
-      }
-      /* A classe "agua" preenche de baixo para cima (bottom: 0) com uma animação suave
-(transition) */
-      .agua {
-        width: 100%;
-        position: absolute;
-        bottom: 0;
-        background: #0ea5e9;
-        transition: height 0.3s ease;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Nível Atual: <span id="lblNivel">0</span>%</h1>
-    <!-- Recipiente visual do tanque -->
-    <div class="tanque">
-      <div class="agua" id="divAgua" style="height: 0%"></div>
+      .header h1 { font-size: 1.1rem; }
+      .nivel-display .valor { font-size: 2.4rem; }
+      .tanque { height: 170px; }
+      .valvula-status { flex-direction: column; gap: 0.3rem; }
+      .emoji-deco { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- EMOJIS DECORATIVOS -->
+    <div class="emoji-deco">🌈 ✨ 🎀</div>
+
+    <!-- HEADER -->
+    <div class="header">
+      <h1>✨ Gémeo Digital</h1>
+      <span class="badge-status">💖 LIVE</span>
     </div>
-    <h3 id="lblValvula">A Carregar...</h3>
-    <script>
-      // Função assíncrona para consultar o Backend
-      async function buscarDados() {
+
+    <!-- DISPLAY DO NÍVEL -->
+    <div class="nivel-display">
+      <span class="label">💧 Nível</span>
+      <span class="valor" id="lblNivel">0</span>
+      <span class="percent">%</span>
+    </div>
+
+    <!-- TANQUE VISUAL -->
+    <div class="tanque-wrapper">
+      <div class="tanque">
+        <!-- marcas de medição -->
+        <div class="marcas">
+          <span>💯</span>
+          <span>75</span>
+          <span>50</span>
+          <span>25</span>
+          <span>0️⃣</span>
+        </div>
+        <!-- água -->
+        <div class="agua" id="divAgua" style="height: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- STATUS DA VÁLVULA -->
+    <div class="valvula-status">
+      <span class="label">🔧 Válvula</span>
+      <span class="estado off" id="lblValvula">⏳ Carregando...</span>
+    </div>
+
+    <!-- INDICADOR DE CONEXÃO -->
+    <div class="live-indicator">
+      <span class="live-dot"></span>
+      <span>🔄 Atualizando a cada segundo</span>
+    </div>
+  </div>
+
+  <script>
+    // Função assíncrona para consultar o Backend
+    async function buscarDados() {
       try {
+        // Chama o endpoint da API C#
+        const res = await fetch('/api/bancada/atual');
+        
+        // Verifica se a resposta é ok
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        
+        // Extrai o JSON da resposta
+        const estado = await res.json();
 
-      // 1. Chama o nosso endpoint da API C#
-      const res = await fetch('/api/bancada/atual');
+        // Atualiza o texto do nível (Formatado para 1 casa decimal)
+        const nivel = estado.nivel || 0;
+        document.getElementById('lblNivel').innerText = nivel.toFixed(1);
+        
+        // Atualiza graficamente o nível de água
+        const altura = Math.min(Math.max(nivel, 0), 100);
+        document.getElementById('divAgua').style.height = altura + '%';
 
-      // 2. Extrai o JSON da resposta
-      const estado = await res.json();
-
-      // 3. Atualiza o texto do nível (Formatado para 1 casa decimal)
-      document.getElementById('lblNivel').innerText = estado.nivel.toFixed(1);
-      // 4. Atualiza graficamente o nível de água injetando CSS inline
-      document.getElementById('divAgua').style.height = estado.nivel + '%';
-
-      // 5. Atualiza o estado da válvula
-
-     document.getElementById('lblValvula').innerText = estado.valvulaAberta ? 'Válvula Aberta (ON)' : 'Válvula Fechada (OFF)';
+        // Atualiza o estado da válvula
+        const valvulaAberta = estado.valvulaAberta || false;
+        const lblValvula = document.getElementById('lblValvula');
+        if (valvulaAberta) {
+          lblValvula.innerText = '✅ Aberta (ON)';
+          lblValvula.className = 'estado on';
+        } else {
+          lblValvula.innerText = '❌ Fechada (OFF)';
+          lblValvula.className = 'estado off';
+        }
       } catch (err) {
-      console.error("Erro ao buscar dados na API", err);
+        console.error("Erro ao buscar dados na API", err);
+        // Mostra erro na UI
+        document.getElementById('lblValvula').innerText = '😢 Erro';
+        document.getElementById('lblValvula').className = 'estado off';
       }
-      }
-      // Estratégia de "Polling": Executa a função buscarDados() a cada 1000 milissegundos (1
-      // segundo) eternamente
-      setInterval(buscarDados, 1000);
-    </script>
-  </body>
+    }
+
+    // Executa a função buscarDados() a cada 1000 milissegundos (1 segundo)
+    setInterval(buscarDados, 1000);
+
+    // Busca imediatamente ao carregar
+    buscarDados();
+  </script>
+</body>
 </html>
